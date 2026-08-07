@@ -2,14 +2,19 @@
 # Tunes the obtained models
 
 from sklearn.model_selection import RandomizedSearchCV
+from sklearn.linear_model import Ridge, Lasso, ElasticNet
+from sklearn.ensemble import RandomForestRegressor
+from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
+from catboost import CatBoostRegressor
 import numpy as np
 
-def tune_ridge(X_train, y_train, model, n_iter=20, cv=5):
+def tune_ridge(X_train, y_train, n_iter=20, cv=5):
     """Tune Ridge regression alpha."""
     param_grid = {'alpha': np.logspace(-4, 4, 50)}
 
     search = RandomizedSearchCV(
-        model,
+        Ridge(random_state=42),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -23,12 +28,12 @@ def tune_ridge(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_lasso(X_train, y_train, model, n_iter=20, cv=5):
+def tune_lasso(X_train, y_train, n_iter=20, cv=5):
     """Tune Lasso regression alpha."""
     param_grid = {'alpha': np.logspace(-4, 4, 50)}
 
     search = RandomizedSearchCV(
-        model,
+        Lasso(random_state=42, max_iter=10000),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -42,7 +47,7 @@ def tune_lasso(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_elasticnet(X_train, y_train, model, n_iter=20, cv=5):
+def tune_elasticnet(X_train, y_train, n_iter=20, cv=5):
     """Tune ElasticNet alpha and l1 ratio."""
     param_grid = {
         'alpha': np.logspace(-4, 4, 50),
@@ -50,7 +55,7 @@ def tune_elasticnet(X_train, y_train, model, n_iter=20, cv=5):
     }
 
     search = RandomizedSearchCV(
-        model,
+        ElasticNet(random_state=42, max_iter=10000),
         param_grid,
         n_iter=n_iter,
         scoring='neg_root_mean_squared_error',
@@ -64,7 +69,7 @@ def tune_elasticnet(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_random_forest(X_train, y_train, model, n_iter=20, cv=5):
+def tune_random_forest(X_train, y_train, n_iter=20, cv=5):
     """Tune Random Forest regression hyperparameters."""
     param_grid = {
         'n_estimators': [100, 200, 300, 400, 500],
@@ -75,7 +80,7 @@ def tune_random_forest(X_train, y_train, model, n_iter=20, cv=5):
     }
 
     search = RandomizedSearchCV(
-        model,
+        RandomForestRegressor(random_state=42, n_jobs=-1),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -89,7 +94,7 @@ def tune_random_forest(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_xgboost(X_train, y_train, model, n_iter=20, cv=5):
+def tune_xgboost(X_train, y_train, n_iter=20, cv=5):
     """Tune XGBoost regression hyperparameters."""
     param_grid = {
         'n_estimators': [100, 200, 300, 400, 500],
@@ -100,7 +105,7 @@ def tune_xgboost(X_train, y_train, model, n_iter=20, cv=5):
     }
 
     search = RandomizedSearchCV(
-        model,
+        XGBRegressor(random_state=42, n_jobs=-1, eval_metric='rmse'),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -114,7 +119,7 @@ def tune_xgboost(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_lightgbm(X_train, y_train, model, n_iter=20, cv=5):
+def tune_lightgbm(X_train, y_train, n_iter=20, cv=5):
     """Tune LightGBM regression hyperparameters."""
     param_grid = {
         'n_estimators': [100, 200, 300, 400, 500],
@@ -126,7 +131,7 @@ def tune_lightgbm(X_train, y_train, model, n_iter=20, cv=5):
     }
 
     search = RandomizedSearchCV(
-        model,
+        LGBMRegressor(random_state=42, n_jobs=-1, verbose=-1),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -140,7 +145,7 @@ def tune_lightgbm(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_catboost(X_train, y_train, model, n_iter=20, cv=5):
+def tune_catboost(X_train, y_train, n_iter=20, cv=5):
     """Tune CatBoost hyperparameters."""
     param_grid = {
         'depth': [3, 5, 7, 9],
@@ -150,7 +155,7 @@ def tune_catboost(X_train, y_train, model, n_iter=20, cv=5):
     }
 
     search = RandomizedSearchCV(
-        model,
+        CatBoostRegressor(random_state=42, verbose=False),
         param_grid,
         n_iter=n_iter,
         cv=cv,
@@ -164,7 +169,7 @@ def tune_catboost(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def tune_all_models(X_train, y_train, models, n_iter=20, cv=5):
+def tune_all_models(X_train, y_train, n_iter=20, cv=5):
     """Tune all applicable models and return them in a dictionary."""
     print("=" * 60)
     print("Tuning Models (RandomizedSearchCV)")
@@ -173,25 +178,25 @@ def tune_all_models(X_train, y_train, models, n_iter=20, cv=5):
     tuned_models = {}
 
     print("\n1/7 Tuning Ridge...")
-    tuned_models['Ridge'] = tune_ridge(X_train, y_train, models['Ridge'], n_iter, cv)
+    tuned_models['Ridge'] = tune_ridge(X_train, y_train, n_iter, cv)
 
     print("\n2/7 Tuning Lasso...")
-    tuned_models['Lasso'] = tune_lasso(X_train, y_train, models['Lasso'], n_iter, cv)
+    tuned_models['Lasso'] = tune_lasso(X_train, y_train, n_iter, cv)
 
     print("\n3/7 Tuning ElasticNet...")
-    tuned_models['ElasticNet'] = tune_elasticnet(X_train, y_train, models['ElasticNet'], n_iter, cv)
+    tuned_models['ElasticNet'] = tune_elasticnet(X_train, y_train, n_iter, cv)
 
     print("\n4/7 Tuning Random Forest...")
-    tuned_models['Random Forest'] = tune_random_forest(X_train, y_train, models['Random Forest'], n_iter, cv)
+    tuned_models['Random Forest'] = tune_random_forest(X_train, y_train, n_iter, cv)
 
     print("\n5/7 Tuning XGBoost...")
-    tuned_models['XGBoost'] = tune_xgboost(X_train, y_train, models['XGBoost'], n_iter, cv)
+    tuned_models['XGBoost'] = tune_xgboost(X_train, y_train, n_iter, cv)
 
     print("\n6/7 Tuning LightGBM...")
-    tuned_models['LightGBM'] = tune_lightgbm(X_train, y_train, models['LightGBM'], n_iter, cv)
+    tuned_models['LightGBM'] = tune_lightgbm(X_train, y_train, n_iter, cv)
 
     print("\n7/7 Tuning CatBoost...")
-    tuned_models['CatBoost'] = tune_catboost(X_train, y_train, models['CatBoost'], n_iter, cv)
+    tuned_models['CatBoost'] = tune_catboost(X_train, y_train, n_iter, cv)
 
     print("\n" + "=" * 60)
     print("Tuning Complete!")

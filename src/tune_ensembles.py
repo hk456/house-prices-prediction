@@ -4,7 +4,6 @@ from sklearn.ensemble import VotingRegressor, StackingRegressor
 from sklearn.linear_model import Ridge, Lasso, ElasticNet
 from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
-import pandas as pd
 
 
 def tune_voting_weights(base_models, X_train, y_train, cv=5):

@@ -3,9 +3,7 @@
 
 from sklearn.ensemble import VotingRegressor, StackingRegressor
 from sklearn.linear_model import Ridge
-from sklearn.model_selection import GridSearchCV
-import pandas as pd
-import numpy as np
+
 
 def create_voting_ensemble(tuned_models, weights=None):
     """

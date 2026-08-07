@@ -3,7 +3,7 @@
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error, mean_squared_error
+from sklearn.metrics import mean_absolute_error, r2_score, mean_squared_error
 
 def evaluate_model(y_true, y_pred, original_y=None):
     """
@@ -15,7 +15,7 @@ def evaluate_model(y_true, y_pred, original_y=None):
     """
 
     metrics = {
-        'RMSE': root_mean_squared_error(y_true, y_pred),
+        'RMSE': mean_squared_error(y_true, y_pred, squared=False),
         'MAE': mean_absolute_error(y_true, y_pred),
         'MSE': mean_squared_error(y_true, y_pred),
         'R2': r2_score(y_true, y_pred)
@@ -27,7 +27,7 @@ def evaluate_model(y_true, y_pred, original_y=None):
         y_pred_original = np.exp(y_pred)
         y_true_original = np.exp(y_true) if original_y is None else original_y
 
-        metrics['RMSE_original'] = root_mean_squared_error(y_true_original, y_pred_original)
+        metrics['RMSE_original'] = mean_squared_error(y_true_original, y_pred_original, squared=False)
         metrics['MAE_original'] = mean_absolute_error(y_true_original, y_pred_original)
         metrics['R2_original'] = r2_score(y_true_original, y_pred_original)
 
