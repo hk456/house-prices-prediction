@@ -2,11 +2,6 @@
 # Tunes the obtained models
 
 from sklearn.model_selection import RandomizedSearchCV
-from sklearn.linear_model import Ridge, Lasso, ElasticNet
-from sklearn.ensemble import RandomForestRegressor
-from xgboost import XGBRegressor
-from lightgbm import LGBMRegressor
-from catboost import CatBoostRegressor
 import numpy as np
 
 def tune_ridge(X_train, y_train, model, n_iter=20, cv=5):
@@ -51,7 +46,7 @@ def tune_elasticnet(X_train, y_train, model, n_iter=20, cv=5):
     """Tune ElasticNet alpha and l1 ratio."""
     param_grid = {
         'alpha': np.logspace(-4, 4, 50),
-        'l1_ratio': np.logspace(0.1, 1, 20)
+        'l1_ratio': np.linspace(0.1, 1, 20)
     }
 
     search = RandomizedSearchCV(
@@ -94,7 +89,7 @@ def tune_random_forest(X_train, y_train, model, n_iter=20, cv=5):
     print(f"Best RMSE: {search.best_score_:.4f}")
     return search.best_estimator_
 
-def xgboost(X_train, y_train, model, n_iter=20, cv=5):
+def tune_xgboost(X_train, y_train, model, n_iter=20, cv=5):
     """Tune XGBoost regression hyperparameters."""
     param_grid = {
         'n_estimators': [100, 200, 300, 400, 500],
@@ -170,15 +165,36 @@ def tune_catboost(X_train, y_train, model, n_iter=20, cv=5):
     return search.best_estimator_
 
 def tune_all_models(X_train, y_train, models, n_iter=20, cv=5):
-    """Tune all applicable models and train them in a dictionary."""
-    print("="*60)
-    print("Tuning models (RandomizedSearchCV)")
-    print("="*60)
+    """Tune all applicable models and return them in a dictionary."""
+    print("=" * 60)
+    print("Tuning Models (RandomizedSearchCV)")
+    print("=" * 60)
 
     tuned_models = {}
 
     print("\n1/7 Tuning Ridge...")
-    tuned_models['Ridge'] = tune_ridge(X_train, y_train, models['Ridge'], n_iter=n_iter, cv=cv)
+    tuned_models['Ridge'] = tune_ridge(X_train, y_train, models['Ridge'], n_iter, cv)
 
-    for model in models:
-        print("\n")
+    print("\n2/7 Tuning Lasso...")
+    tuned_models['Lasso'] = tune_lasso(X_train, y_train, models['Lasso'], n_iter, cv)
+
+    print("\n3/7 Tuning ElasticNet...")
+    tuned_models['ElasticNet'] = tune_elasticnet(X_train, y_train, models['ElasticNet'], n_iter, cv)
+
+    print("\n4/7 Tuning Random Forest...")
+    tuned_models['Random Forest'] = tune_random_forest(X_train, y_train, models['Random Forest'], n_iter, cv)
+
+    print("\n5/7 Tuning XGBoost...")
+    tuned_models['XGBoost'] = tune_xgboost(X_train, y_train, models['XGBoost'], n_iter, cv)
+
+    print("\n6/7 Tuning LightGBM...")
+    tuned_models['LightGBM'] = tune_lightgbm(X_train, y_train, models['LightGBM'], n_iter, cv)
+
+    print("\n7/7 Tuning CatBoost...")
+    tuned_models['CatBoost'] = tune_catboost(X_train, y_train, models['CatBoost'], n_iter, cv)
+
+    print("\n" + "=" * 60)
+    print("Tuning Complete!")
+    print("=" * 60)
+
+    return tuned_models
